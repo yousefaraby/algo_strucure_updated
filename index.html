@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Algorithm Visualizer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1> Sorting Algorithm Visualizer</h1>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <div class="info-box">Name: Youssef Abdallah Elaraby</div>
+                <div class="info-box">Sections: 4</div>
+                <div class="info-box">ID: 2303042</div>
+            </div>
+            
+            <div class="array-input-container">
+                <label class="array-label">Current Array:</label>
+                <div class="array-input-group">
+                    <input type="text" id="arrayInput" placeholder="Enter numbers separated by commas (e.g., 1, 2, 3)" value="64, 34, 25, 12, 22, 11, 90">
+                    <button class="btn-primary" onclick="generateRandom()">Random Array</button>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div class="algo-buttons">
+                    <button class="algo-btn active" onclick="selectAlgorithm('bubble')">Bubble Sort</button>
+                    <button class="algo-btn" onclick="selectAlgorithm('selection')">Selection Sort</button>
+                    <button class="algo-btn" onclick="selectAlgorithm('insertion')">Insertion Sort</button>
+                    <button class="algo-btn" onclick="selectAlgorithm('merge')">Merge Sort</button>
+                    <button class="algo-btn" onclick="selectAlgorithm('quick')">Quick Sort</button>
+                </div>
+                
+                <button class="btn-primary" onclick="startSort()">Start Sorting</button>
+                <button class="btn-secondary" onclick="reset()">Reset</button>
+                
+                <div class="speed-control">
+                    <label>Speed:</label>
+                    <input type="range" id="speedSlider" min="1" max="100" value="50">
+                    <span id="speedValue">50</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);"></div>
+                <span>Unsorted</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #ff6b6b 0%, #ee5a6f 100%);"></div>
+                <span>Comparing</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #4ecdc4 0%, #44a08d 100%);"></div>
+                <span>Swapping</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #51cf66 0%, #37b24d 100%);"></div>
+                <span>Sorted</span>
+            </div>
+        </div>
+
+        <div class="visualization-area" id="visualizationArea"></div>
+
+        <div class="stats-section">
+            <div class="stat-card">
+                <h3>COMPARISONS</h3>
+                <p id="comparisons">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>SWAPS</h3>
+                <p id="swaps">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>TIME COMPLEXITY</h3>
+                <p id="timeComplexity">-</p>
+            </div>
+            <div class="stat-card">
+                <h3>SPACE COMPLEXITY</h3>
+                <p id="spaceComplexity">-</p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div id="bubbleInfo" class="algorithm-info active">
+                <h2>Bubble Sort</h2>
+                <p><strong>How it works:</strong> Bubble Sort repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted. Larger elements "bubble" to the end of the array.</p>
+                
+                <div class="code-block">/**
+ * Implements the Bubble Sort algorithm
+ * @param {number[]} arr - The array to be sorted
+ * @returns {number[]} The sorted array
+ */
+function bubbleSort(arr) {
+    const n = arr.length;
+    
+    for (let i = 0; i < n - 1; i++) {
+        // Optimization flag to detect if array is already sorted
+        let swapped = false;
+        
+        for (let j = 0; j < n - i - 1; j++) {
+            // Compare adjacent elements
+            if (arr[j] > arr[j + 1]) {
+                // Swap if they are in wrong order
+                [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                swapped = true;
+            }
+        }
+        
+        // If no swapping occurred, array is already sorted
+        if (!swapped) break;
+    }
+    
+    return arr;
+}</div>
+                <p style="margin-top: 15px;"><strong>Time Complexity:</strong> O(n²) - Best: O(n), Average: O(n²), Worst: O(n²)</p>
+                <p><strong>Space Complexity:</strong> O(1)</p>
+            </div>
+
+            <div id="mergeInfo" class="algorithm-info">
+                <h2>Merge Sort</h2>
+                <p><strong>How it works:</strong> Merge Sort is a divide-and-conquer algorithm. It divides the array into two halves, recursively sorts them, and then merges the two sorted halves. The merge operation is the key process that combines two sorted arrays into one sorted array.</p>
+                
+                <div class="code-block">/**
+ * Implements the Merge Sort algorithm using divide and conquer
+ * @param {number[]} arr - The array to be sorted
+ * @returns {number[]} The sorted array
+ */
+function mergeSort(arr) {
+    // Base case: arrays of length 0 or 1 are already sorted
+    if (arr.length <= 1) return arr;
+    
+    // Divide array into two halves
+    const mid = Math.floor(arr.length / 2);
+    const left = arr.slice(0, mid);
+    const right = arr.slice(mid);
+    
+    // Recursively sort both halves
+    return merge(
+        mergeSort(left),
+        mergeSort(right)
+    );
+}
+
+/**
+ * Merges two sorted arrays into one sorted array
+ * @param {number[]} left - First sorted array
+ * @param {number[]} right - Second sorted array
+ * @returns {number[]} Merged sorted array
+ */
+function merge(left, right) {
+    const result = [];
+    let i = 0, j = 0;
+    
+    // Compare and merge elements from both arrays
+    while (i < left.length && j < right.length) {
+        if (left[i] <= right[j]) {
+            result.push(left[i++]);
+        } else {
+            result.push(right[j++]);
+        }
+    }
+    
+    // Add remaining elements from either array
+    return [
+        ...result,
+        ...left.slice(i),
+        ...right.slice(j)
+    ];
+}</div>
+                <p style="margin-top: 15px;"><strong>Time Complexity:</strong> O(n log n) - Best, Average, and Worst</p>
+                <p><strong>Space Complexity:</strong> O(n)</p>
+            </div>
+
+            <div id="selectionInfo" class="algorithm-info">
+                <h2>Selection Sort</h2>
+                <p><strong>How it works:</strong> Selection Sort works by repeatedly finding the minimum element from the unsorted portion of the array and placing it at the beginning. The algorithm maintains two subarrays: one that is sorted and one that is unsorted.</p>
+                
+                <div class="code-block">/**
+ * Implements the Selection Sort algorithm
+ * @param {number[]} arr - The array to be sorted
+ * @returns {number[]} The sorted array
+ */
+function selectionSort(arr) {
+    const n = arr.length;
+    
+    for (let i = 0; i < n - 1; i++) {
+        // Find minimum element in unsorted portion
+        let minIdx = i;
+        
+        for (let j = i + 1; j < n; j++) {
+            // Update minimum if current element is smaller
+            if (arr[j] < arr[minIdx]) {
+                minIdx = j;
+            }
+        }
+        
+        // Swap current element with found minimum
+        if (minIdx !== i) {
+            [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+        }
+    }
+    
+    return arr;
+}</div>
+                <p style="margin-top: 15px;"><strong>Time Complexity:</strong> O(n²) - Best: O(n²), Average: O(n²), Worst: O(n²)</p>
+                <p><strong>Space Complexity:</strong> O(1)</p>
+            </div>
+
+            <div id="insertionInfo" class="algorithm-info">
+                <h2>Insertion Sort</h2>
+                <p><strong>How it works:</strong> Insertion Sort builds the final sorted array one item at a time. It iterates through the input array and removes one element per iteration, finds the location it belongs to in the sorted array and inserts it there.</p>
+                
+                <div class="code-block">/**
+ * Implements the Insertion Sort algorithm
+ * @param {number[]} arr - The array to be sorted
+ * @returns {number[]} The sorted array
+ */
+function insertionSort(arr) {
+    const n = arr.length;
+    
+    // Start from second element
+    for (let i = 1; i < n; i++) {
+        // Element to be inserted
+        const key = arr[i];
+        let j = i - 1;
+        
+        // Move elements greater than key
+        // one position ahead of their current position
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        
+        // Place key in its correct position
+        arr[j + 1] = key;
+    }
+    
+    return arr;
+}</div>
+                <p style="margin-top: 15px;"><strong>Time Complexity:</strong> O(n²) - Best: O(n), Average: O(n²), Worst: O(n²)</p>
+                <p><strong>Space Complexity:</strong> O(1)</p>
+            </div>
+
+            <div id="quickInfo" class="algorithm-info">
+                <h2>Quick Sort</h2>
+                <p><strong>How it works:</strong> Quick Sort picks an element as pivot and partitions the array around the pivot. Elements smaller than pivot go to the left, larger elements go to the right. The process is recursively applied to the sub-arrays. The pivot selection strategy affects performance.</p>
+                
+                <div class="code-block">/**
+ * Implements the Quick Sort algorithm using divide and conquer
+ * @param {number[]} arr - The array to be sorted
+ * @param {number} low - Starting index of the subarray
+ * @param {number} high - Ending index of the subarray
+ * @returns {number[]} The sorted array
+ */
+function quickSort(arr, low = 0, high = arr.length - 1) {
+    if (low < high) {
+        // Get the partition index
+        const pivotIndex = partition(arr, low, high);
+        
+        // Recursively sort the left part
+        quickSort(arr, low, pivotIndex - 1);
+        
+        // Recursively sort the right part
+        quickSort(arr, pivotIndex + 1, high);
+    }
+    
+    return arr;
+}
+
+/**
+ * Partitions the array around a pivot element
+ * @param {number[]} arr - The array to be partitioned
+ * @param {number} low - Starting index of the partition
+ * @param {number} high - Ending index of the partition
+ * @returns {number} The final position of the pivot
+ */
+function partition(arr, low, high) {
+    // Choose last element as pivot
+    const pivot = arr[high];
+    let i = low - 1;
+    
+    // Place smaller elements to the left
+    for (let j = low; j < high; j++) {
+        if (arr[j] < pivot) {
+            i++;
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+    }
+    
+    // Place pivot in its final position
+    [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+    
+    return i + 1;
+}</div>
+                <p style="margin-top: 15px;"><strong>Time Complexity:</strong> O(n log n) - Best: O(n log n), Average: O(n log n), Worst: O(n²)</p>
+                <p><strong>Space Complexity:</strong> O(log n)</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
